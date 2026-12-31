@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+mod support;
 use canharbor_core::runtime::Runtime;
 use canharbor_ffi::*;
 use canharbor_server::local::RunningServer;
@@ -104,11 +105,7 @@ async fn c_header_and_example_link_and_run_against_the_shared_library() {
     .await
     .unwrap();
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let deps = std::env::current_exe()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .to_path_buf();
+    let deps = support::ffi_dir();
     let binary = root.join(if cfg!(windows) {
         "example.exe"
     } else {

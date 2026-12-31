@@ -21,12 +21,11 @@ test("read failures preserve control and status checks preserve the monitor", as
   let failReads = false;
   let resumeReads = () => {};
   let releaseRead = () => {};
+  const sessionRead = (request: import("@playwright/test").Request) =>
+    request.method() === "GET" &&
+    new URL(request.url()).pathname === "/api/v1/sessions";
   page.on("request", (request) => {
-    if (
-      request.method() === "GET" &&
-      new URL(request.url()).pathname === "/api/v1/sessions"
-    )
-      pendingReads.add(request);
+    if (sessionRead(request)) pendingReads.add(request);
     if (request.url().includes("/auth/")) authRequests++;
     if (request.url().includes("/lease/renew")) renewals++;
   });
@@ -124,8 +123,12 @@ test("read failures preserve control and status checks preserve the monitor", as
     // so a background poll cannot consume the explicit check's held response.
     // Stay in one clock domain: the Node host clock can lag the browser clock.
     // The one-minute virtual point is beyond this test's 30-second real deadline.
+    // pauseAt fires the polling interval once. Its request can reach the
+    // Playwright host after pauseAt resolves, while pendingReads is still empty.
+    const finalPoll = page.waitForRequest(sessionRead);
     await page.clock.pauseAt(clockStart + 60_000);
     pollingPaused = true;
+    await finalPoll;
     await expect.poll(() => pendingReads.size).toBe(0);
     let readStarted!: () => void;
     const held = new Promise<void>((resolve) => {
