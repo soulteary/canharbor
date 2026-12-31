@@ -46,7 +46,7 @@ async fn priority_close_rejects_full_queue_without_transmitting() {
     for future in &mut queued {
         assert!(future.as_mut().poll(&mut cx).is_pending());
     }
-    let mut full = Box::pin(h.transmit(0, frame()));
+    let mut full = std::pin::pin!(h.transmit(0, frame()));
     assert!(matches!(
         full.as_mut().poll(&mut cx),
         Poll::Ready(Err(Error::QueueFull))

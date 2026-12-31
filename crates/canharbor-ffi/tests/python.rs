@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+mod support;
 use canharbor_core::runtime::Runtime;
 use canharbor_server::local::RunningServer;
 use canharbor_virtual::VirtualBus;
@@ -19,11 +20,7 @@ async fn python_wrapper_runs_control_against_the_compiled_c_abi() {
     .await
     .unwrap();
     let repository = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let deps = std::env::current_exe()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .to_path_buf();
+    let deps = support::ffi_dir();
     let library = deps.join(if cfg!(target_os = "macos") {
         "libcanharbor_ffi.dylib"
     } else if cfg!(windows) {
